@@ -1,0 +1,5 @@
+- dining-room.jpg: Photo by JamesDeMers on Pixabay (https://pixabay.com/photos/dining-room-restaurant-window-103464/)
+- dish-close.jpg: Photo by pianweijin on Pixabay (https://pixabay.com/photos/variety-cuisine-cooking-deshes-5044796/)
+- kitchen-pass.jpg: Photo by picturexphotobnb on Pixabay (https://pixabay.com/photos/kitchen-chef-cooking-food-cook-5055083/)
+- chef-at-pass.jpg: Photo by 752910 on Pixabay (https://pixabay.com/photos/man-cook-cooking-cut-food-meat-890885/)
+- wine-glass.jpg: Photo by Max_Dormann on Pixabay (https://pixabay.com/photos/wine-wedding-party-vinery-8949009/)
