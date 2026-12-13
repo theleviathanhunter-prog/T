@@ -116,7 +116,9 @@ export function createTableScene(
     return { setProgress: () => {}, dispose: () => {} };
   }
 
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  const pxFloor = 1;
+  const pixelRatio = { value: Math.min(window.devicePixelRatio || 1, 2) };
+  renderer.setPixelRatio(pixelRatio.value);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.08;
@@ -354,10 +356,6 @@ export function createTableScene(
   }
 
   function render(time: number) {
-    shown = lerp(shown, progress, 0.07);
-    smoothX = lerp(smoothX, pointerX, 0.045);
-    smoothY = lerp(smoothY, pointerY, 0.045);
-
     if (!reducedMotion) {
       table.rotation.y = time * 0.045 + shown * 0.24;
       const flicker = Math.sin(time * 7.3) * 0.5 + Math.sin(time * 11.7 + 1.2) * 0.5;
@@ -376,11 +374,27 @@ export function createTableScene(
     }
   }
 
+  let workEma = 16;
+
   function loop() {
     frame = requestAnimationFrame(loop);
     if (!running || !visible) return;
     const time = clock.getElapsedTime();
+    const dt = Math.min(clock.getDelta(), 0.1);
+    const k = 1 - Math.exp(-dt * 4.5);
+    const kPointer = 1 - Math.exp(-dt * 3.2);
+    shown = shown + (progress - shown) * k;
+    smoothX = smoothX + (pointerX - smoothX) * kPointer;
+    smoothY = smoothY + (pointerY - smoothY) * kPointer;
+
+    const workStart = performance.now();
     render(time);
+    workEma = workEma * 0.94 + Math.min(performance.now() - workStart, 100) * 0.06;
+    if (workEma > 26 && pixelRatio.value > pxFloor) {
+      pixelRatio.value = Math.max(pxFloor, pixelRatio.value - 0.15);
+      renderer.setPixelRatio(pixelRatio.value);
+      workEma = 16;
+    }
   }
 
   function start() {

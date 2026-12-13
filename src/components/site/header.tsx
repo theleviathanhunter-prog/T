@@ -14,12 +14,25 @@ type HeaderProps = {
 export function Header({ lang = "en", base = "", switchHref = altHref(lang) }: HeaderProps) {
   const [open, setOpen] = useState(false);
   const [lifted, setLifted] = useState(false);
+  const [footered, setFootered] = useState(false);
   const t = ui[lang];
 
   useEffect(() => {
     const onScroll = () => setLifted(window.scrollY > 24);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
+    const footer = document.querySelector("footer");
+    if (footer) {
+      const io = new IntersectionObserver(
+        ([entry]) => setFootered(entry.isIntersecting && entry.intersectionRatio > 0.08),
+        { threshold: [0, 0.08, 0.2] },
+      );
+      io.observe(footer);
+      return () => {
+        window.removeEventListener("scroll", onScroll);
+        io.disconnect();
+      };
+    }
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
@@ -43,7 +56,9 @@ export function Header({ lang = "en", base = "", switchHref = altHref(lang) }: H
   }, [open]);
 
   return (
-    <header className={`hdr${lifted ? " is-lifted" : ""}${open ? " is-open" : ""}`}>
+    <header
+      className={`hdr${lifted ? " is-lifted" : ""}${open ? " is-open" : ""}${footered && !open ? " is-away" : ""}`}
+    >
       <div className="hdr-inner">
         <a className="hdr-mark" href={`${base}#top`} aria-label={t.backTop}>
           {brand.wordmark}

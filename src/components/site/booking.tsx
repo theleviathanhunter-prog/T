@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import type { HomeCopy, Lang } from "@/lib/cms/types";
 import { brand } from "@/lib/content";
 import { formatDate, localiseReason, ui } from "@/lib/i18n";
@@ -33,6 +33,7 @@ type Confirmed = {
 };
 
 type Availability = {
+  date: string;
   open: boolean;
   reason: string | null;
   night: { capacity: number; booked: number; remaining: number };
@@ -95,24 +96,26 @@ export function Booking({ copy, lang }: { copy: HomeCopy; lang: Lang }) {
   const [touched, setTouched] = useState<Record<string, boolean>>({});
   const [status, setStatus] = useState<Status>("idle");
   const [confirmed, setConfirmed] = useState<Confirmed | null>(null);
-  const [availability, setAvailability] = useState<Availability | null>(null);
-  const [checking, setChecking] = useState(false);
-  const [min, setMin] = useState("");
+  const [lookup, setLookup] = useState<{ date: string; availability: Availability | null } | null>(
+    null,
+  );
   const summaryRef = useRef<HTMLDivElement | null>(null);
   const dateRef = useRef<HTMLInputElement | null>(null);
 
-  useEffect(() => setMin(todayISO()), []);
+  const attachDate = useCallback((el: HTMLInputElement | null) => {
+    dateRef.current = el;
+    if (el) el.min = todayISO();
+  }, []);
 
   const dateHasError = Boolean(errors.date);
+  const night = values.date && !dateHasError ? values.date : "";
+  const checking = Boolean(night) && lookup?.date !== night;
+  const availability = night && lookup?.availability?.date === night ? lookup.availability : null;
 
   useEffect(() => {
-    if (!values.date || dateHasError) {
-      setAvailability(null);
-      return;
-    }
+    if (!values.date || dateHasError) return;
 
     const controller = new AbortController();
-    setChecking(true);
 
     fetch(`/api/availability?date=${encodeURIComponent(values.date)}`, {
       signal: controller.signal,
@@ -120,8 +123,7 @@ export function Booking({ copy, lang }: { copy: HomeCopy; lang: Lang }) {
     })
       .then((response) => (response.ok ? response.json() : Promise.reject(new Error("lookup"))))
       .then((data: Availability) => {
-        setAvailability(data);
-        setChecking(false);
+        setLookup({ date: values.date, availability: data });
         setValues((prev) => {
           if (!prev.seating) return prev;
           const chosen = data.seatings.find((seating) => seating.id === prev.seating);
@@ -130,8 +132,7 @@ export function Booking({ copy, lang }: { copy: HomeCopy; lang: Lang }) {
       })
       .catch((error: Error) => {
         if (error.name === "AbortError") return;
-        setAvailability(null);
-        setChecking(false);
+        setLookup({ date: values.date, availability: null });
       });
 
     return () => controller.abort();
@@ -202,14 +203,16 @@ export function Booking({ copy, lang }: { copy: HomeCopy; lang: Lang }) {
         } else {
           setErrors(incoming);
         }
-        if (payload.availability) setAvailability(payload.availability as Availability);
+        if (payload.availability)
+          setLookup({ date: values.date, availability: payload.availability as Availability });
         setStatus("idle");
         requestAnimationFrame(() => summaryRef.current?.focus());
         return;
       }
 
       setConfirmed({ ...(payload.reservation as Omit<Confirmed, "mail">), mail: payload.mail });
-      if (payload.availability) setAvailability(payload.availability as Availability);
+      if (payload.availability)
+        setLookup({ date: values.date, availability: payload.availability as Availability });
       setStatus("done");
     } catch {
       setErrors({ form: t.errNetwork });
@@ -224,7 +227,7 @@ export function Booking({ copy, lang }: { copy: HomeCopy; lang: Lang }) {
     setTouched({});
     setStatus("idle");
     setConfirmed(null);
-    setAvailability(null);
+    setLookup(null);
     requestAnimationFrame(() => dateRef.current?.focus());
   };
 
@@ -340,9 +343,8 @@ export function Booking({ copy, lang }: { copy: HomeCopy; lang: Lang }) {
                 <div className="field">
                   <label htmlFor={`${uid}-date`}>{t.night}</label>
                   <input
-                    ref={dateRef}
+                    ref={attachDate}
                     type="date"
-                    min={min}
                     value={values.date}
                     onChange={(e) => set("date", e.target.value)}
                     onBlur={() => blur("date")}

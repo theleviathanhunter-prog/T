@@ -87,6 +87,17 @@ a {
   text-decoration: none;
 }
 
+h1,
+h2,
+h3,
+h4 {
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
 button {
   font: inherit;
   color: inherit;
@@ -259,13 +270,27 @@ button {
   transition:
     background 0.3s var(--ease),
     border-color 0.3s var(--ease),
-    backdrop-filter 0.3s var(--ease);
+    backdrop-filter 0.3s var(--ease),
+    transform 0.28s var(--ease),
+    opacity 0.28s var(--ease);
 }
 
 .hdr.is-lifted {
   background: rgba(10, 9, 7, 0.74);
   backdrop-filter: blur(16px) saturate(130%);
   border-bottom-color: var(--line);
+}
+
+.hdr.is-away {
+  transform: translateY(-100%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hdr.is-away {
+    transform: none;
+    opacity: 0;
+    visibility: hidden;
+  }
 }
 
 .hdr-inner {
@@ -517,7 +542,7 @@ html {
   inset: 0;
   pointer-events: none;
   background:
-    linear-gradient(90deg, rgba(8, 7, 6, 0.86) 0%, rgba(8, 7, 6, 0.42) 34%, transparent 62%),
+    linear-gradient(90deg, rgba(8, 7, 6, 0.9) 0%, rgba(8, 7, 6, 0.6) 42%, transparent 68%),
     radial-gradient(120% 90% at 50% 40%, transparent 40%, rgba(8, 7, 6, 0.55) 78%, #080706 100%);
 }
 
@@ -567,8 +592,9 @@ html {
 .stage-lede {
   margin: 24px 0 0;
   max-width: 44ch;
-  color: var(--muted);
+  color: color-mix(in oklab, var(--text) 76%, var(--muted));
   font-size: var(--t-l);
+  text-shadow: 0 1px 28px rgba(8, 7, 6, 0.65);
 }
 
 .stage-actions {
@@ -648,7 +674,7 @@ html {
   flex-direction: column;
   align-items: center;
   gap: 8px;
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: 0.3em;
   text-transform: uppercase;
   color: var(--muted-2);
@@ -1003,7 +1029,7 @@ html {
   justify-content: space-between;
   gap: 16px;
   margin-top: 10px;
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.06em;
   color: var(--muted-2);
 }
@@ -1243,7 +1269,7 @@ html {
   color: var(--muted-2);
   letter-spacing: 0.1em;
   text-transform: none;
-  font-size: 11px;
+  font-size: 12px;
   margin-left: 4px;
 }
 
@@ -1453,7 +1479,7 @@ textarea.input {
 }
 
 .booking-summary dt {
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: 0.2em;
   text-transform: uppercase;
   color: var(--muted-2);
@@ -1516,7 +1542,7 @@ textarea.input {
 
 .footer-label {
   margin: 0 0 8px;
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: 0.2em;
   text-transform: uppercase;
   color: var(--accent);
@@ -1555,7 +1581,7 @@ textarea.input {
   margin-top: clamp(40px, 6vw, 64px);
   padding-top: 22px;
   border-top: 1px solid var(--line);
-  font-size: 11px;
+  font-size: 12px;
   color: var(--muted-2);
 }
 
@@ -1869,7 +1895,7 @@ textarea.input {
 }
 
 .seating-note {
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--muted-2);
@@ -2075,7 +2101,7 @@ textarea.input {
 .admin-night-head h2 em {
   font-family: var(--font-sans);
   font-style: normal;
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--accent);
@@ -2146,7 +2172,7 @@ textarea.input {
 .admin-table th {
   text-align: left;
   font-weight: 500;
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--muted-2);
@@ -2314,7 +2340,7 @@ textarea.input {
   align-items: center;
   justify-content: center;
   gap: 14px;
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: 0.26em;
   text-transform: uppercase;
   color: var(--muted);
@@ -2353,7 +2379,7 @@ textarea.input {
   border-radius: var(--r-2);
   background: rgba(10, 9, 7, 0.6);
   backdrop-filter: blur(6px);
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: 0.14em;
   line-height: 1.5;
   text-transform: uppercase;
@@ -2467,7 +2493,7 @@ textarea.input {
 }
 
 .pvt-room-terms dt {
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: 0.2em;
   text-transform: uppercase;
   color: var(--muted-2);
@@ -2503,7 +2529,7 @@ textarea.input {
 
 .pvt-rules dt {
   margin-bottom: 6px;
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: 0.2em;
   text-transform: uppercase;
   color: var(--accent);
@@ -2567,7 +2593,7 @@ textarea.input {
 }
 
 .pvt-quote-outlet {
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: 0.2em;
   text-transform: uppercase;
   color: var(--accent);
@@ -2613,7 +2639,7 @@ textarea.input {
 }
 
 .pvt-facts dt {
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: 0.2em;
   text-transform: uppercase;
   color: var(--muted-2);
@@ -2677,7 +2703,7 @@ textarea.input {
 }
 
 .pvt-room-meta {
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--accent);

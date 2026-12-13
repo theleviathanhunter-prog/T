@@ -127,7 +127,9 @@ export function createDishScene(
     return { setProgress: () => {}, setHold: () => {}, dispose: () => {} };
   }
 
-  renderer.setPixelRatio(compact ? 1 : 0.75);
+  const pxFloor = compact ? 0.75 : 1;
+  const pixelRatio = { value: Math.min(window.devicePixelRatio || 1, compact ? 1.25 : 1.5) };
+  renderer.setPixelRatio(pixelRatio.value);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 0.98;
   renderer.shadowMap.enabled = false;
@@ -664,6 +666,7 @@ export function createDishScene(
   let held = false;
   let ready = false;
   let lastDraw = 0;
+  let workEma = 16;
 
   function frame(now = 0) {
     raf = requestAnimationFrame(frame);
@@ -673,9 +676,12 @@ export function createDishScene(
 
     timer.update();
     const time = timer.getElapsed();
-    progress += (wanted - progress) * 0.075;
-    smoothX += (pointerX - smoothX) * 0.05;
-    smoothY += (pointerY - smoothY) * 0.05;
+    const dt = Math.min(timer.getDelta(), 0.1);
+    const k = 1 - Math.exp(-dt * 4.5);
+    const kPointer = 1 - Math.exp(-dt * 3);
+    progress += (wanted - progress) * k;
+    smoothX += (pointerX - smoothX) * kPointer;
+    smoothY += (pointerY - smoothY) * kPointer;
 
     if (!reducedMotion) {
       food.rotation.y = Math.sin(time * 0.16) * 0.05;
@@ -701,8 +707,16 @@ export function createDishScene(
 
     if (!reducedMotion) bokeh.rotation.y = Math.sin(time * 0.02) * 0.03;
 
+    const workStart = performance.now();
     setCamera(progress, time);
     renderer.render(scene, camera);
+
+    workEma = workEma * 0.94 + Math.min(performance.now() - workStart, 100) * 0.06;
+    if (workEma > 26 && pixelRatio.value > pxFloor) {
+      pixelRatio.value = Math.max(pxFloor, pixelRatio.value - 0.15);
+      renderer.setPixelRatio(pixelRatio.value);
+      workEma = 16;
+    }
 
     if (!ready) {
       ready = true;
