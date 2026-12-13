@@ -1,4 +1,5 @@
 import { mkdirSync } from "node:fs";
+import { tmpdir } from "node:os";
 import path from "node:path";
 import { randomBytes } from "node:crypto";
 import { DatabaseSync } from "node:sqlite";
@@ -96,7 +97,9 @@ const cache = globalThis as typeof globalThis & { __nocturneDb?: DatabaseSync };
 
 function db(): DatabaseSync {
   if (cache.__nocturneDb) return cache.__nocturneDb;
-  const dir = process.env.NOCTURNE_DATA_DIR || path.join(process.cwd(), ".data");
+  const dir =
+    process.env.NOCTURNE_DATA_DIR ||
+    (process.env.VERCEL ? path.join(tmpdir(), "nocturne") : path.join(process.cwd(), ".data"));
   mkdirSync(dir, { recursive: true });
   const handle = new DatabaseSync(path.join(dir, "nocturne.sqlite"));
   handle.exec("PRAGMA journal_mode = WAL;");
