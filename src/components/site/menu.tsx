@@ -3,7 +3,7 @@ import { Reveal } from "./reveal";
 
 export function Menu({ copy }: { copy: HomeCopy["menu"] }) {
   return (
-    <section id="menu" className="section menu">
+    <section id="menu" className="section menu theme-day">
       <div className="shell">
         <div className="menu-grid">
           <div className="menu-head">

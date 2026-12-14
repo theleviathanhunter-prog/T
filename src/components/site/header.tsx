@@ -15,12 +15,25 @@ export function Header({ lang = "en", base = "", switchHref = altHref(lang) }: H
   const [open, setOpen] = useState(false);
   const [lifted, setLifted] = useState(false);
   const [footered, setFootered] = useState(false);
+  const [day, setDay] = useState(false);
   const t = ui[lang];
 
   useEffect(() => {
     const onScroll = () => setLifted(window.scrollY > 24);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
+    const observers: IntersectionObserver[] = [];
+
+    const stage = document.querySelector(".stage");
+    if (stage) {
+      const io = new IntersectionObserver(
+        ([entry]) => setDay(!entry.isIntersecting && entry.boundingClientRect.top < 0),
+        { threshold: 0 },
+      );
+      io.observe(stage);
+      observers.push(io);
+    }
+
     const footer = document.querySelector("footer");
     if (footer) {
       const io = new IntersectionObserver(
@@ -28,12 +41,13 @@ export function Header({ lang = "en", base = "", switchHref = altHref(lang) }: H
         { threshold: [0, 0.08, 0.2] },
       );
       io.observe(footer);
-      return () => {
-        window.removeEventListener("scroll", onScroll);
-        io.disconnect();
-      };
+      observers.push(io);
     }
-    return () => window.removeEventListener("scroll", onScroll);
+
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      observers.forEach((io) => io.disconnect());
+    };
   }, []);
 
   useEffect(() => {
@@ -57,7 +71,7 @@ export function Header({ lang = "en", base = "", switchHref = altHref(lang) }: H
 
   return (
     <header
-      className={`hdr${lifted ? " is-lifted" : ""}${open ? " is-open" : ""}${footered && !open ? " is-away" : ""}`}
+      className={`hdr${lifted ? " is-lifted" : ""}${day ? " is-day" : ""}${open ? " is-open" : ""}${footered && !open ? " is-away" : ""}`}
     >
       <div className="hdr-inner">
         <a className="hdr-mark" href={`${base}#top`} aria-label={t.backTop}>

@@ -9,7 +9,7 @@ export function Room({ copy }: { copy: HomeCopy }) {
   const wine = photoFor("wine", copy);
 
   return (
-    <section id="room" className="section room">
+    <section id="room" className="section room theme-day">
       <Reveal>
         <figure className="room-hero">
           <img

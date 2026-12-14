@@ -18,7 +18,7 @@ export function Chef({ copy, photo }: { copy: HomeCopy["chef"]; photo: HomeCopy 
   const chefPhoto = photoFor("chef", photo);
 
   return (
-    <section id="chef" className="section chef">
+    <section id="chef" className="section chef theme-day">
       <div className="shell chef-grid">
         <Reveal className="chef-figure">
           <figure className="frame frame-tall">

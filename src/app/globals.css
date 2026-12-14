@@ -44,6 +44,32 @@
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+/* Day scope — the printed-menu half of the site, below the 3D hero. */
+.theme-day {
+  --bg: #f3eee4;
+  --bg-2: #e9e0d0;
+  --surface: #fbf7ef;
+  --surface-2: #eee5d6;
+
+  --text: #191510;
+  --muted: #675d51;
+  --muted-2: #514839;
+
+  --accent: #8c3a21;
+  --accent-soft: #a9502f;
+  --accent-deep: #63240f;
+  --danger: #8c2f1b;
+
+  --line: rgba(25, 21, 16, 0.16);
+  --line-strong: rgba(25, 21, 16, 0.36);
+
+  --shadow-1: 0 1px 2px rgba(25, 21, 16, 0.1);
+  --shadow-2: 0 40px 90px -40px rgba(64, 44, 22, 0.42);
+
+  background: var(--bg);
+  color: var(--text);
+}
+
 *,
 *::before,
 *::after {
@@ -225,7 +251,7 @@ button {
 
 .btn-solid {
   background: var(--text);
-  color: #12100d;
+  color: var(--bg);
 }
 
 .btn-solid:hover {
@@ -266,6 +292,7 @@ button {
   position: fixed;
   inset: 0 0 auto;
   z-index: 60;
+  color: var(--text);
   border-bottom: 1px solid transparent;
   transition:
     background 0.3s var(--ease),
@@ -279,6 +306,22 @@ button {
   background: rgba(10, 9, 7, 0.74);
   backdrop-filter: blur(16px) saturate(130%);
   border-bottom-color: var(--line);
+}
+
+/* Over the printed-menu sections the bar flips to paper and ink. */
+.hdr.is-day {
+  --bg: #f3eee4;
+  --surface: #fbf7ef;
+  --text: #191510;
+  --muted: #675d51;
+  --accent: #8c3a21;
+  --line: rgba(25, 21, 16, 0.16);
+  --line-strong: rgba(25, 21, 16, 0.36);
+}
+
+.hdr.is-day.is-lifted {
+  background: rgba(243, 238, 228, 0.82);
+  border-bottom-color: rgba(25, 21, 16, 0.16);
 }
 
 .hdr.is-away {
@@ -1277,7 +1320,7 @@ html {
   width: 100%;
   min-height: 48px;
   padding: 0 14px;
-  background: #0d0b09;
+  background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--r-1);
   color: var(--text);
@@ -1329,7 +1372,7 @@ textarea.input {
   align-items: center;
   border: 1px solid var(--line);
   border-radius: var(--r-1);
-  background: #0d0b09;
+  background: var(--surface);
   min-height: 48px;
   width: fit-content;
 }
@@ -1366,7 +1409,7 @@ textarea.input {
   display: flex;
   border: 1px solid var(--line);
   border-radius: var(--r-1);
-  background: #0d0b09;
+  background: var(--surface);
   overflow: hidden;
 }
 
@@ -1502,7 +1545,7 @@ textarea.input {
 /* ── footer ───────────────────────────────────────────────────── */
 .footer {
   border-top: 1px solid var(--line);
-  background: #070605;
+  background: var(--bg-2);
   padding-block: clamp(48px, 6vw, 72px) 28px;
 }
 
@@ -1859,7 +1902,7 @@ textarea.input {
   padding: 0 14px;
   border: 1px solid var(--line);
   border-radius: var(--r-1);
-  background: #0d0b09;
+  background: var(--surface);
   color: var(--text);
   font: inherit;
   text-align: left;
@@ -2969,7 +3012,7 @@ textarea.input {
   width: 100%;
   min-height: 44px;
   padding: 10px 12px;
-  background: #0d0b09;
+  background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--r-1);
   color: var(--text);

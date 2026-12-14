@@ -13,7 +13,7 @@ export function Footer({ lang = "en", base = "", claim, privateHref = "/private-
   const t = ui[lang];
 
   return (
-    <footer className="footer">
+    <footer className="footer theme-day">
       <div className="shell">
         <div className="footer-top">
           <div className="footer-brand">

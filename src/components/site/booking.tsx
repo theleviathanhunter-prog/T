@@ -241,7 +241,7 @@ export function Booking({ copy, lang }: { copy: HomeCopy; lang: Lang }) {
   const nightFull = availability !== null && !availability.open;
 
   return (
-    <section id="visit" className="section visit">
+    <section id="visit" className="section visit theme-day">
       <div className="shell visit-grid">
         <div className="visit-info">
           <p className="eyebrow">{copy.booking.eyebrow}</p>
