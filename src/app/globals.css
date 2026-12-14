@@ -600,7 +600,7 @@ html {
 
 .stage-copy {
   position: absolute;
-  z-index: 3;
+  z-index: 6;
   left: var(--gutter);
   top: auto;
   bottom: clamp(120px, 15vh, 168px);
@@ -955,7 +955,7 @@ html {
 .stat-band {
   margin-top: clamp(64px, 9vw, 120px);
   border-block: 1px solid var(--line);
-  background: linear-gradient(180deg, rgba(28, 24, 19, 0.55), transparent);
+  background: linear-gradient(180deg, var(--line), transparent);
 }
 
 .stat-row {
